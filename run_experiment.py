@@ -6,6 +6,7 @@ from src.train import run_activation_experiment
 
 
 def parse_args() -> argparse.Namespace:
+    # Read optional command-line settings like --epochs or --width.
     parser = argparse.ArgumentParser(
         description="Train PyTorch MLPs on MNIST and compare activation functions."
     )
@@ -19,6 +20,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> None:
+    # Run training and evaluation across all activation functions.
     args = parse_args()
     summary = run_activation_experiment(
         epochs=args.epochs,
@@ -29,6 +31,7 @@ def main() -> None:
         lr=args.lr,
     )
 
+    # Print a clean comparison table sorted from highest to lowest validation accuracy.
     print("\n=== Activation Function Comparison (sorted by Best Val Accuracy) ===")
     header = (
         f"{'Activation':<18} {'Params':>9} {'Best Ep':>7} "
@@ -43,6 +46,7 @@ def main() -> None:
             f"{row['test_loss']:>10.4f} {row['overfit_gap_pct']:>6.2f}%"
         )
 
+    # Print the winning model and the top digit pairs confused on the test set.
     print(f"\nWinner: {summary['best_activation']} (saved to artifacts/best_model.pt)")
     print("Top confused digit pairs on test set:")
     for item in summary["top_mistakes"]:

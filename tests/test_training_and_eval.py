@@ -36,6 +36,7 @@ def _make_separable_synthetic_loaders():
 
 
 def test_train_model_saves_and_reloads_checkpoint(tmp_path: Path) -> None:
+    # Train on fake data for 6 epochs and check accuracy improves and weights reload.
     train_loader, val_loader = _make_separable_synthetic_loaders()
     set_seed(42)
     model = build_mlp_model(depth=2, width=32, activation="relu", dropout=0.0, use_bn=True)
@@ -63,6 +64,7 @@ def test_train_model_saves_and_reloads_checkpoint(tmp_path: Path) -> None:
 
 
 def test_per_class_and_confusion_analysis() -> None:
+    # Check per-digit accuracy and confusion matrix counts on a tiny 6-sample example.
     y_true = np.array([0, 0, 1, 1, 2, 2])
     y_pred = np.array([0, 1, 1, 1, 2, 0])
 
@@ -78,6 +80,7 @@ def test_per_class_and_confusion_analysis() -> None:
 
 
 def test_get_predictions_returns_valid_probabilities() -> None:
+    # Verify Softmax probabilities sum to 1.0 for every sample.
     _, val_loader = _make_separable_synthetic_loaders()
     model = build_mlp_model(depth=1, width=16, activation="sigmoid", dropout=0.0, use_bn=False)
     y_true, y_pred, y_prob = get_predictions(model, val_loader, torch.device("cpu"))

@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 </head>
 <body>
+  <!-- Top banner showing the project title and winning model accuracy badge -->
   <header class="header">
     <div>
       <h1>Handwritten Digit Recognizer</h1>
@@ -27,6 +28,7 @@
     <section class="grid-two">
       <!-- Left Card: Drawing Pad -->
       <div class="card">
+        <!-- Dropdown to switch which trained activation model makes the main prediction -->
         <div class="card-header">
           <h2>1. Draw a Digit (0–9)</h2>
           <div class="controls-inline">
@@ -69,6 +71,7 @@
 
       <!-- Right Card: Prediction + Probabilities + 28x28 Preview -->
       <div class="card">
+        <!-- Shows the top guessed digit and the centered 28x28 preview image -->
         <h2>2. MLP Prediction &amp; Softmax Probabilities</h2>
 
         <div class="prediction-hero">
@@ -85,8 +88,10 @@
           </div>
         </div>
 
+        <!-- Filled by static/app.js with animated 0-9 confidence bars -->
         <div id="probBars" class="prob-bars"></div>
 
+        <!-- Side-by-side predictions from all 4 activation models at once -->
         <div class="side-by-side">
           <h3>All Activation Models on This Drawing</h3>
           <div id="allModelsCompare" class="all-models-grid">
@@ -97,6 +102,7 @@
     </section>
 
     <!-- Experiment Comparison Section -->
+    <!-- Displays the benchmark table and 4 saved evaluation charts if available -->
     {% if results and results.results %}
     <section class="card experiment-section">
       <h2>3. Activation Function Experiment Results (MNIST)</h2>

@@ -10,6 +10,7 @@ from src.models import ACTIVATIONS, build_mlp_model, count_parameters
 
 @pytest.mark.parametrize("activation", list(ACTIVATIONS.keys()))
 def test_build_mlp_forward_shape_and_params(activation: str) -> None:
+    # Verify each activation builds cleanly and outputs 10 scores per image.
     model = build_mlp_model(depth=3, width=64, activation=activation, dropout=0.2, use_bn=True)
     x = torch.rand(4, 28, 28)
     logits = model(x)
@@ -18,6 +19,7 @@ def test_build_mlp_forward_shape_and_params(activation: str) -> None:
 
 
 def test_build_mlp_without_bn_and_dropout() -> None:
+    # Check that disabling BatchNorm and Dropout leaves those layers out.
     model = build_mlp_model(depth=2, width=32, activation="relu", dropout=0.0, use_bn=False)
     has_bn = any(isinstance(m, nn.BatchNorm1d) for m in model.modules())
     has_dropout = any(isinstance(m, nn.Dropout) for m in model.modules())
@@ -26,6 +28,7 @@ def test_build_mlp_without_bn_and_dropout() -> None:
 
 
 def test_build_mlp_invalid_args_raise() -> None:
+    # Ensure bad activation names, depth <= 0, or dropout >= 1 raise ValueError.
     with pytest.raises(ValueError, match="Unsupported activation"):
         build_mlp_model(activation="unknown")
     with pytest.raises(ValueError, match="depth"):
@@ -35,6 +38,7 @@ def test_build_mlp_invalid_args_raise() -> None:
 
 
 def test_set_seed_makes_weights_repeatable() -> None:
+    # Verify set_seed(42) produces identical starting weights every time.
     set_seed(42)
     m1 = build_mlp_model(depth=2, width=32, activation="tanh")
     set_seed(42)

@@ -1,3 +1,4 @@
+// Grab the HTML elements for the drawing canvas, buttons, and prediction results.
 const canvas = document.getElementById("drawCanvas");
 const ctx = canvas.getContext("2d");
 const brushSlider = document.getElementById("brushSize");
@@ -17,6 +18,7 @@ let lastPoint = null;
 let liveTimer = null;
 
 function initCanvas() {
+  // Fill the pad black and set white rounded ink to match MNIST digits.
   ctx.fillStyle = "#000000";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.lineCap = "round";
@@ -26,6 +28,7 @@ function initCanvas() {
 }
 
 function getPointerPos(event) {
+  // Convert screen mouse/touch coordinates into exact 280x280 canvas pixels.
   const rect = canvas.getBoundingClientRect();
   const scaleX = canvas.width / rect.width;
   const scaleY = canvas.height / rect.height;
@@ -36,6 +39,7 @@ function getPointerPos(event) {
 }
 
 function startDraw(event) {
+  // Start drawing when the user presses down and paint an initial dot.
   isDrawing = true;
   lastPoint = getPointerPos(event);
   ctx.lineWidth = Number(brushSlider.value);
@@ -46,6 +50,7 @@ function startDraw(event) {
 }
 
 function moveDraw(event) {
+  // Draw a smooth line from the previous point to the current pointer position.
   if (!isDrawing) return;
   const pos = getPointerPos(event);
   ctx.lineWidth = Number(brushSlider.value);
@@ -61,6 +66,7 @@ function moveDraw(event) {
 }
 
 function stopDraw() {
+  // End the stroke and immediately predict if Live Predict is turned on.
   if (!isDrawing) return;
   isDrawing = false;
   lastPoint = null;
@@ -70,11 +76,13 @@ function stopDraw() {
 }
 
 function scheduleLivePredict() {
+  // Wait 140ms after movement pauses so we don't spam the server every pixel.
   if (liveTimer) clearTimeout(liveTimer);
   liveTimer = setTimeout(predictDigit, 140);
 }
 
 function renderProbabilityBars(probs, topDigit) {
+  // Draw 10 horizontal bars (0 to 9) and highlight the highest-scoring digit.
   probBarsEl.innerHTML = "";
   probs.forEach((prob, digit) => {
     const pct = (prob * 100).toFixed(1);
@@ -103,6 +111,7 @@ function renderProbabilityBars(probs, topDigit) {
 }
 
 async function predictDigit() {
+  // Export canvas as a PNG string and send it to Flask /predict.
   const dataUrl = canvas.toDataURL("image/png");
   const activation = activationSelect ? activationSelect.value : null;
 
@@ -119,6 +128,7 @@ async function predictDigit() {
       return;
     }
 
+    // Show the centered 28x28 preview image that was fed into the MLP.
     if (data.preview_data_url) {
       mnistPreviewEl.src = data.preview_data_url;
     }
@@ -132,10 +142,12 @@ async function predictDigit() {
       return;
     }
 
+    // Display the guessed digit, confidence %, and 10 probability bars.
     predictedDigitEl.textContent = String(data.predicted_digit);
     confidenceTextEl.textContent = `${data.activation_label}: ${(data.confidence * 100).toFixed(1)}% confidence`;
     renderProbabilityBars(data.probabilities, data.predicted_digit);
 
+    // Render mini cards comparing ReLU, LeakyReLU, Tanh, and Sigmoid side by side.
     if (Array.isArray(data.all_models) && data.all_models.length > 0) {
       allModelsEl.innerHTML = "";
       data.all_models.forEach((m) => {
@@ -154,6 +166,7 @@ async function predictDigit() {
 }
 
 function clearCanvas() {
+  // Reset the black drawing pad and clear all previous prediction text.
   initCanvas();
   predictedDigitEl.textContent = "–";
   confidenceTextEl.textContent = "Draw a digit to start";
@@ -162,6 +175,7 @@ function clearCanvas() {
     '<span class="muted">Draw a digit to compare ReLU, LeakyReLU, Tanh, and Sigmoid live.</span>';
 }
 
+// Connect mouse/touch drawing events, buttons, and model dropdown changes.
 canvas.addEventListener("pointerdown", startDraw);
 canvas.addEventListener("pointermove", moveDraw);
 window.addEventListener("pointerup", stopDraw);
@@ -171,4 +185,5 @@ if (activationSelect) {
   activationSelect.addEventListener("change", predictDigit);
 }
 
+// Initialize a blank canvas as soon as the page loads.
 initCanvas();

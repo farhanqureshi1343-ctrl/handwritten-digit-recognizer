@@ -10,6 +10,7 @@ from src.models import build_mlp_model
 
 
 def _pil_to_data_url(img: Image.Image) -> str:
+    # Convert a PIL image into a base64 PNG string just like browser canvas.toDataURL().
     buf = io.BytesIO()
     img.save(buf, format="PNG")
     b64 = base64.b64encode(buf.getvalue()).decode("ascii")
@@ -17,6 +18,7 @@ def _pil_to_data_url(img: Image.Image) -> str:
 
 
 def _build_test_client(with_models: bool = True):
+    # Spin up an in-memory Flask test client using lightweight dummy MLPs.
     set_seed(42)
     models = (
         {
@@ -56,6 +58,7 @@ def _build_test_client(with_models: bool = True):
 
 
 def test_home_and_metadata_endpoints() -> None:
+    # Check that homepage HTML, /api/models, and /api/results all return HTTP 200.
     client = _build_test_client()
     assert client.get("/").status_code == 200
 
@@ -71,6 +74,7 @@ def test_home_and_metadata_endpoints() -> None:
 
 
 def test_predict_drawn_digit_returns_probabilities() -> None:
+    # Draw a digit '7'-like stroke and check /predict returns 10 probabilities and preview.
     client = _build_test_client()
     img = Image.new("L", (280, 280), color=0)
     draw = ImageDraw.Draw(img)
@@ -91,6 +95,7 @@ def test_predict_drawn_digit_returns_probabilities() -> None:
 
 
 def test_predict_blank_canvas_and_bad_requests() -> None:
+    # Verify blank canvas returns is_blank=True and missing JSON returns HTTP 400.
     client = _build_test_client()
     blank = Image.new("L", (280, 280), color=0)
     resp = client.post("/predict", json={"image": _pil_to_data_url(blank)})
@@ -102,6 +107,7 @@ def test_predict_blank_canvas_and_bad_requests() -> None:
 
 
 def test_predict_returns_503_when_untrained() -> None:
+    # Verify /predict returns HTTP 503 when no model checkpoints are loaded.
     client = _build_test_client(with_models=False)
     img = Image.new("L", (28, 28), color=0)
     resp = client.post("/predict", json={"image": _pil_to_data_url(img)})

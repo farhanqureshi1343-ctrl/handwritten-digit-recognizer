@@ -1,3 +1,4 @@
+/* Theme color variables shared across the page */
 :root {
   --bg: #0f172a;
   --surface: #1e293b;
@@ -53,6 +54,7 @@ body {
   font-size: 0.88rem;
 }
 
+/* Main page wrapper and responsive two-column card grid */
 .container {
   max-width: 1180px;
   margin: 1.5rem auto 3rem;
@@ -108,6 +110,7 @@ select {
   font-size: 0.9rem;
 }
 
+/* Black HTML5 drawing pad and brush/button controls */
 .canvas-wrapper {
   display: flex;
   justify-content: center;
@@ -184,6 +187,7 @@ select {
   margin: 0.85rem 0 0;
 }
 
+/* Big predicted digit box and pixelated 28x28 input preview */
 .prediction-hero {
   display: flex;
   align-items: center;
@@ -237,6 +241,7 @@ select {
   color: var(--muted);
 }
 
+/* Animated probability bars for digits 0-9 */
 .prob-bars {
   display: flex;
   flex-direction: column;
@@ -269,6 +274,7 @@ select {
   background: var(--success);
 }
 
+/* Side-by-side mini cards comparing all 4 activation models */
 .side-by-side {
   margin-top: 1.1rem;
   border-top: 1px solid var(--border);
@@ -305,6 +311,7 @@ select {
   font-size: 0.84rem;
 }
 
+/* Benchmark comparison table and 2x2 evaluation charts grid */
 .table-wrap {
   overflow-x: auto;
   margin: 1rem 0 1.25rem;

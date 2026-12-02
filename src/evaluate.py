@@ -32,6 +32,7 @@ def evaluate_model(
 
     Mirrors `evaluate()` from Lab 5 and Lab 6.
     """
+    # Turn off Dropout/BatchNorm training behavior and skip gradient tracking.
     model.eval()
     total_loss = 0.0
     total_correct = 0
@@ -45,6 +46,7 @@ def evaluate_model(
             loss = loss_fn(logits, labels)
             preds = logits.argmax(dim=1)
 
+            # Accumulate total loss and correct guesses across all batches.
             batch_len = len(labels)
             total_loss += loss.item() * batch_len
             total_correct += (preds == labels).sum().item()
@@ -64,6 +66,7 @@ def get_predictions(
 
     Directly follows `get_predictions()` from Lab 8 (Lab8_A85205223012.ipynb).
     """
+    # Run the model on all batches and convert raw scores into probabilities (0..1).
     model.eval()
     all_labels: List[torch.Tensor] = []
     all_preds: List[torch.Tensor] = []
@@ -77,6 +80,7 @@ def get_predictions(
             all_preds.append(probs.argmax(dim=1).cpu())
             all_labels.append(labels.cpu())
 
+    # Join all batch results into single NumPy arrays for analysis.
     y_true = torch.cat(all_labels).numpy()
     y_pred = torch.cat(all_preds).numpy()
     y_prob = torch.cat(all_probs).numpy()
@@ -89,6 +93,7 @@ def compute_per_class_accuracy(
     num_classes: int = NUM_CLASSES,
 ) -> List[Dict[str, float]]:
     """Compute accuracy for each digit class 0..9 (Lab 8 Section 6.2)."""
+    # Filter predictions one digit at a time (0..9) to check class-by-class accuracy.
     rows: List[Dict[str, float]] = []
     for cls in range(num_classes):
         mask = y_true == cls
@@ -116,6 +121,7 @@ def compute_confusion_analysis(
 
     Follows Lab 8 Section 7.1 and 7.2.
     """
+    # Build the 10x10 error grid and sort off-diagonal mistakes from largest to smallest.
     cm = confusion_matrix(y_true, y_pred, labels=list(range(num_classes)))
     pairs: List[Tuple[int, int, int]] = []
     for i in range(num_classes):
@@ -133,6 +139,7 @@ def compute_confusion_analysis(
 
 def save_confusion_matrix_plot(cm: np.ndarray, out_path: Path) -> None:
     """Save an annotated 10x10 confusion matrix heatmap (Lab 8 Section 7.1)."""
+    # Draw the blue heatmap and write exact mistake/correct counts inside every cell.
     out_path.parent.mkdir(parents=True, exist_ok=True)
     num_classes = cm.shape[0]
     fig, ax = plt.subplots(figsize=(7.5, 6.5))
@@ -165,6 +172,7 @@ def save_per_class_accuracy_plot(
     out_path: Path,
 ) -> None:
     """Save a bar chart of per-digit test accuracy with overall mean line (Lab 8 Section 6.3)."""
+    # Plot one bar per digit (0..9) plus a dashed red line showing overall accuracy.
     out_path.parent.mkdir(parents=True, exist_ok=True)
     digits = [str(r["digit"]) for r in per_class_rows]
     accs = [r["accuracy_pct"] for r in per_class_rows]

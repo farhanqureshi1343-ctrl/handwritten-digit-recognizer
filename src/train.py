@@ -62,6 +62,7 @@ def train_one_epoch(
     total_correct = 0
     total_samples = 0
 
+    # Track total loss and right guesses across every batch in this epoch.
     for images, labels in loader:
         images = images.to(device)
         labels = labels.to(device)
@@ -72,6 +73,7 @@ def train_one_epoch(
         loss.backward()                # 4. Backpropagate gradients (Lab 3 / Lab 4 autograd)
         optimizer.step()               # 5. Update weights
 
+        # Add this batch's loss and correct-prediction count to the epoch totals.
         batch_len = len(labels)
         total_loss += loss.item() * batch_len
         total_correct += (logits.argmax(dim=1) == labels).sum().item()
@@ -91,6 +93,7 @@ def train_model(
     verbose: bool = True,
 ) -> Dict[str, List[float]]:
     """Train an MLP and save the best-validation-accuracy checkpoint (Lab 6)."""
+    # Move model to CPU/GPU and set up CrossEntropyLoss + Adam optimizer.
     if device is None:
         device = get_device()
     model.to(device)
@@ -98,6 +101,7 @@ def train_model(
     loss_fn = nn.CrossEntropyLoss()  # Lab 5 Section 3.1
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)  # Lab 5 & Lab 6
 
+    # Store per-epoch metrics so we can plot learning curves later.
     history: Dict[str, List[float]] = {
         "train_loss": [],
         "train_acc": [],
@@ -107,6 +111,7 @@ def train_model(
     best_val_acc = -1.0
 
     for epoch in range(1, epochs + 1):
+        # Train one full round, then grade the model on the unseen validation set.
         train_loss, train_acc = train_one_epoch(model, train_loader, optimizer, loss_fn, device)
         val_loss, val_acc = evaluate_model(model, val_loader, loss_fn, device)
 
@@ -148,6 +153,7 @@ def train_model(
 
 def save_activation_reference_plot(out_path: Path) -> None:
     """Plot Sigmoid, Tanh, ReLU, and LeakyReLU curves (Lab 2 Section 3)."""
+    # Compute all 4 activation curves over [-5, 5] and save them side by side.
     out_path.parent.mkdir(parents=True, exist_ok=True)
     z = np.linspace(-5.0, 5.0, 300)
     curves = [
@@ -172,6 +178,7 @@ def save_activation_reference_plot(out_path: Path) -> None:
 
 def save_comparison_plot(histories: Dict[str, Dict[str, List[float]]], out_path: Path) -> None:
     """Plot validation loss and validation accuracy side-by-side (Lab 5 `plot_comparison`)."""
+    # Draw validation loss (left) and accuracy (right) for every tested activation.
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
 
@@ -199,6 +206,7 @@ def save_comparison_plot(histories: Dict[str, Dict[str, List[float]]], out_path:
 
 def save_best_model_curves(history: Dict[str, List[float]], title: str, out_path: Path) -> None:
     """Plot train vs val loss and accuracy for the winning model (Lab 5 `plot_history`)."""
+    # Compare train vs validation curves to verify the winning model is not overfitting.
     out_path.parent.mkdir(parents=True, exist_ok=True)
     epochs = range(1, len(history["train_loss"]) + 1)
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
@@ -242,6 +250,7 @@ def run_activation_experiment(
     - Lab 6 checkpointing & best-model selection
     - Lab 8 per-class accuracy & confusion matrix error analysis
     """
+    # Prepare output folder, device, and MNIST train/val/test data loaders.
     artifacts_dir.mkdir(parents=True, exist_ok=True)
     device = get_device()
     print(f"Running experiment on device: {device}")
@@ -252,6 +261,7 @@ def run_activation_experiment(
     histories: Dict[str, Dict[str, List[float]]] = {}
     results: List[Dict] = []
 
+    # Train one identical-architecture MLP for each activation function.
     for act in activations:
         label = ACTIVATION_LABELS.get(act, act)
         print(f"\n=== Training MLP with {label} ===")
@@ -265,6 +275,7 @@ def run_activation_experiment(
         )
         ckpt_path = artifacts_dir / f"mlp_{act}.pt"
 
+        # Time the training run and save the best validation checkpoint.
         t0 = time.perf_counter()
         hist = train_model(
             model,
@@ -283,6 +294,7 @@ def run_activation_experiment(
         model.load_state_dict(ckpt["state_dict"])
         test_loss, test_acc = evaluate_model(model, test_loader, loss_fn, device)
 
+        # Record summary stats (best epoch, test score, and train-val gap).
         best_val_acc = max(hist["val_acc"])
         best_epoch = hist["val_acc"].index(best_val_acc) + 1
         lowest_val_loss = min(hist["val_loss"])

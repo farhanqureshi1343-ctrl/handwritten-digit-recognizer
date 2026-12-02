@@ -28,6 +28,7 @@ ACTIVATIONS: Dict[str, Callable[[], nn.Module]] = {
     "sigmoid": nn.Sigmoid,
 }
 
+# Human-readable labels for charts, tables, and the web UI dropdown.
 ACTIVATION_LABELS: Dict[str, str] = {
     "relu": "ReLU",
     "leaky_relu": "LeakyReLU (0.01)",
@@ -53,6 +54,7 @@ class DigitMLP(nn.Module):
         use_bn: bool = True,
     ) -> None:
         super().__init__()
+        # Check inputs early so invalid network settings fail with a clear message.
         key = activation.lower()
         if key not in ACTIVATIONS:
             supported = ", ".join(sorted(ACTIVATIONS))
@@ -64,6 +66,7 @@ class DigitMLP(nn.Module):
         if not 0.0 <= dropout < 1.0:
             raise ValueError("dropout must be in [0.0, 1.0)")
 
+        # Save settings on the object so checkpoints know how to rebuild this model.
         self.depth = depth
         self.width = width
         self.activation_name = key
@@ -91,6 +94,7 @@ class DigitMLP(nn.Module):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """Compute unnormalized class logits of shape `(batch_size, 10)`."""
+        # Pass the input batch straight through the sequential layer stack.
         return self.network(x)
 
 
@@ -102,6 +106,7 @@ def build_mlp_model(
     use_bn: bool = True,
 ) -> DigitMLP:
     """Factory function mirroring `build_model()` from Lab 6."""
+    # Helper wrapper that constructs a DigitMLP with the chosen hyperparameters.
     return DigitMLP(
         depth=depth,
         width=width,
@@ -113,4 +118,5 @@ def build_mlp_model(
 
 def count_parameters(model: nn.Module) -> int:
     """Return total trainable parameter count, mirroring `count_parameters()` in Lab 6."""
+    # Add up the number of learnable weights and biases across all layers.
     return sum(p.numel() for p in model.parameters() if p.requires_grad)

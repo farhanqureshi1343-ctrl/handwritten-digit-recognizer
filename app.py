@@ -17,6 +17,7 @@ from src.models import ACTIVATION_LABELS, DigitMLP
 
 
 def _load_results_json(artifacts_dir: Path) -> Dict:
+    # Load saved experiment benchmark JSON if training has already been run.
     results_path = artifacts_dir / "comparison_results.json"
     if not results_path.exists():
         return {}
@@ -29,6 +30,7 @@ def create_app(
     artifacts_dir: Path = ARTIFACTS_DIR,
 ) -> Flask:
     """Create and configure the Flask application instance."""
+    # Initialize Flask and load trained models + experiment summary into app config.
     app = Flask(__name__)
     device = get_device()
     loaded_models = models if models is not None else load_available_models(artifacts_dir, device)
@@ -40,6 +42,7 @@ def create_app(
 
     @app.get("/")
     def index():
+        # Render the main drawing page with the model dropdown and benchmark table.
         model_options = [
             {"key": k, "label": ACTIVATION_LABELS.get(k, k)}
             for k in app.config["MODELS"].keys()
@@ -56,6 +59,7 @@ def create_app(
 
     @app.get("/api/models")
     def list_models():
+        # Return JSON list of available activation models and the best model name.
         return jsonify(
             {
                 "models": [
@@ -68,14 +72,17 @@ def create_app(
 
     @app.get("/api/results")
     def get_results():
+        # Return the full MNIST comparison results JSON.
         return jsonify(app.config["RESULTS"])
 
     @app.get("/artifacts/<path:filename>")
     def serve_artifact(filename: str):
+        # Serve saved PNG charts (confusion matrix, learning curves, etc.) to the browser.
         return send_from_directory(app.config["ARTIFACTS_DIR"], filename)
 
     @app.post("/predict")
     def predict():
+        # Return 503 if no trained .pt models exist yet.
         models_map: Dict[str, DigitMLP] = app.config["MODELS"]
         if not models_map:
             return (
@@ -83,17 +90,20 @@ def create_app(
                 503,
             )
 
+        # Read the base64 image sent from the browser and return 400 if missing.
         payload = request.get_json(silent=True) or {}
         image_data = payload.get("image")
         if not image_data or not isinstance(image_data, str):
             return jsonify({"error": "Missing base64 `image` field in request JSON."}), 400
 
+        # Pick requested activation, or fall back to the winning model.
         requested_act = payload.get("activation")
         if requested_act not in models_map:
             requested_act = app.config["RESULTS"].get("best_activation")
         if requested_act not in models_map:
             requested_act = next(iter(models_map))
 
+        # Decode base64 PNG into a PIL image and run prediction on the selected model.
         try:
             pil_image = decode_data_url_image(image_data)
         except Exception as exc:
@@ -122,6 +132,7 @@ def create_app(
 
 
 def main() -> None:
+    # Read --host/--port CLI flags and start the local Flask web server.
     parser = argparse.ArgumentParser(description="Run Handwritten Digit Recognizer web app.")
     parser.add_argument("--host", default="127.0.0.1", help="Host interface to bind")
     parser.add_argument("--port", type=int, default=5000, help="Port to listen on")

@@ -7,6 +7,7 @@ from src.data import make_loader, preprocess_drawn_image
 
 
 def test_blank_canvas_is_detected() -> None:
+    # Ensure an empty black image is flagged as blank with an all-zero tensor.
     blank = Image.new("L", (280, 280), color=0)
     tensor, preview, is_blank = preprocess_drawn_image(blank)
     assert is_blank is True
@@ -16,6 +17,7 @@ def test_blank_canvas_is_detected() -> None:
 
 
 def test_off_center_digit_is_centered_and_normalized() -> None:
+    # Draw a stroke in the corner and check it moves to the middle (10..17).
     img = Image.new("L", (280, 280), color=0)
     draw = ImageDraw.Draw(img)
     # Draw a bright vertical stroke in the top-left corner (far off-center)
@@ -38,6 +40,7 @@ def test_off_center_digit_is_centered_and_normalized() -> None:
 
 
 def test_light_background_is_inverted_automatically() -> None:
+    # Verify dark ink on a white background flips to white ink on black (0.0 corners).
     img = Image.new("L", (140, 140), color=255)
     draw = ImageDraw.Draw(img)
     draw.ellipse([(40, 30), (100, 110)], outline=0, width=10)
@@ -50,6 +53,7 @@ def test_light_background_is_inverted_automatically() -> None:
 
 
 def test_make_loader_batch_shapes() -> None:
+    # Check that DataLoader yields batches of the expected (32, 28, 28) shape.
     x = torch.rand(100, 28, 28)
     y = torch.randint(0, 10, (100,))
     loader = make_loader(x, y, batch_size=32, shuffle=False)

@@ -25,6 +25,7 @@ def load_trained_model(
     device: Optional[torch.device] = None,
 ) -> DigitMLP:
     """Load a saved checkpoint into a matching `DigitMLP` in `eval()` mode (Lab 6)."""
+    # Read saved weights + config, rebuild the matching DigitMLP, and switch to eval mode.
     if device is None:
         device = get_device()
     checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=True)
@@ -44,6 +45,7 @@ def load_trained_model(
 
 def decode_data_url_image(data_url: str) -> Image.Image:
     """Decode a base64 PNG/JPEG data URL (or raw base64 string) into a PIL Image."""
+    # Strip the "data:image/png;base64," prefix if present and decode bytes into an Image.
     encoded = data_url.split(",", 1)[1] if "," in data_url else data_url
     raw_bytes = base64.b64decode(encoded)
     return Image.open(io.BytesIO(raw_bytes))
@@ -51,6 +53,7 @@ def decode_data_url_image(data_url: str) -> Image.Image:
 
 def encode_preview_png(preview_uint8) -> str:
     """Encode a 28x28 uint8 array as a base64 PNG data URL for UI inspection."""
+    # Turn the 28x28 centered numpy image back into a PNG string for browser display.
     pil_img = Image.fromarray(preview_uint8, mode="L")
     buf = io.BytesIO()
     pil_img.save(buf, format="PNG")
@@ -67,6 +70,7 @@ def predict_pil_image(
     if device is None:
         device = next(model.parameters()).device
 
+    # Center and normalize the drawn digit; return early if the pad is blank.
     tensor, preview_uint8, is_blank = preprocess_drawn_image(image)
     if is_blank:
         return {
@@ -79,12 +83,14 @@ def predict_pil_image(
             "preview_data_url": encode_preview_png(preview_uint8),
         }
 
+    # Run the model in eval mode without gradients and turn scores into probabilities.
     model.eval()
     with torch.no_grad():  # Lab 5 & Lab 8: disable gradient tracking for inference
         batch = tensor.unsqueeze(0).to(device)  # (1, 1, 28, 28) -> flattened inside DigitMLP
         logits = model(batch)
         probs = torch.softmax(logits, dim=1).squeeze(0).cpu().tolist()  # Lab 8
 
+    # Pick the digit (0-9) with the highest probability and return the full result.
     pred_digit = int(max(range(len(probs)), key=lambda idx: probs[idx]))
     return {
         "is_blank": False,
@@ -102,6 +108,7 @@ def load_available_models(
     device: Optional[torch.device] = None,
 ) -> Dict[str, DigitMLP]:
     """Load all trained activation checkpoints present in `artifacts_dir`."""
+    # Load every mlp_<activation>.pt file (or fall back to best_model.pt if needed).
     if device is None:
         device = get_device()
     models: Dict[str, DigitMLP] = {}

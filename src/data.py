@@ -27,6 +27,7 @@ def make_loader(
     shuffle: bool = False,
 ) -> DataLoader:
     """Wrap feature and label tensors in a PyTorch DataLoader (Lab 5 & Lab 6)."""
+    # Pair images with labels and feed them in small batches during training/testing.
     dataset = TensorDataset(features, targets)
     return DataLoader(dataset, batch_size=batch_size, shuffle=shuffle)
 
@@ -43,6 +44,7 @@ def load_mnist_loaders(
     - Split 60,000 train examples into 50,000 train + 10,000 validation
     - Keep official 10,000 test examples untouched for final reporting
     """
+    # Create data folder and download MNIST train (60k) and test (10k) sets.
     data_dir.mkdir(parents=True, exist_ok=True)
     train_set = datasets.MNIST(root=str(data_dir), train=True, download=True)
     test_set = datasets.MNIST(root=str(data_dir), train=False, download=True)
@@ -54,10 +56,12 @@ def load_mnist_loaders(
     x_test = test_set.data.float() / 255.0
     y_test = test_set.targets
 
+    # Split 60k training data into 50k train (study) and 10k validation (quiz).
     split_idx = len(x_all) - val_size
     x_train, y_train = x_all[:split_idx], y_all[:split_idx]
     x_val, y_val = x_all[split_idx:], y_all[split_idx:]
 
+    # Shuffle only training batches; keep val and test order fixed.
     train_loader = make_loader(x_train, y_train, batch_size=batch_size, shuffle=True)
     val_loader = make_loader(x_val, y_val, batch_size=batch_size, shuffle=False)
     test_loader = make_loader(x_test, y_test, batch_size=batch_size, shuffle=False)
@@ -78,6 +82,7 @@ def preprocess_drawn_image(image: Image.Image) -> Tuple[torch.Tensor, np.ndarray
         preview_uint8: `(28, 28)` uint8 array (`0..255`) for UI visualization.
         is_blank: True if the canvas contains no visible strokes.
     """
+    # Convert canvas image to single-channel grayscale array.
     gray = image.convert("L")
     arr = np.asarray(gray, dtype=np.float32)
 
@@ -88,9 +93,11 @@ def preprocess_drawn_image(image: Image.Image) -> Tuple[torch.Tensor, np.ndarray
     # Threshold minor anti-aliasing noise before finding the digit bounding box
     mask = arr > 20.0
     if not np.any(mask):
+        # Return early with is_blank=True if nothing was drawn on the pad.
         blank = np.zeros((28, 28), dtype=np.uint8)
         return torch.zeros((1, 28, 28), dtype=torch.float32), blank, True
 
+    # Crop away empty black borders around the drawn stroke.
     ys, xs = np.where(mask)
     y_min, y_max = int(ys.min()), int(ys.max()) + 1
     x_min, x_max = int(xs.min()), int(xs.max()) + 1
@@ -112,6 +119,7 @@ def preprocess_drawn_image(image: Image.Image) -> Tuple[torch.Tensor, np.ndarray
     left = (28 - new_w) // 2
     canvas[top : top + new_h, left : left + new_w] = resized
 
+    # Compute ink center of mass and nudge the digit to the middle (13.5, 13.5).
     total_mass = canvas.sum()
     if total_mass > 0:
         grid_y, grid_x = np.indices((28, 28))
@@ -126,6 +134,7 @@ def preprocess_drawn_image(image: Image.Image) -> Tuple[torch.Tensor, np.ndarray
     if max_val > 0:
         canvas = canvas / max_val
 
+    # Build a 0-255 preview image for the UI and a (1, 28, 28) PyTorch tensor.
     preview_uint8 = np.clip(canvas * 255.0, 0, 255).astype(np.uint8)
     tensor = torch.from_numpy(canvas).unsqueeze(0).float()  # Lab 4: unsqueeze(0) -> (1, 28, 28)
     return tensor, preview_uint8, False
@@ -133,6 +142,7 @@ def preprocess_drawn_image(image: Image.Image) -> Tuple[torch.Tensor, np.ndarray
 
 def _shift_image(img: np.ndarray, dy: int, dx: int) -> np.ndarray:
     """Shift a 2D array by `(dy, dx)` with zero-padding (no wrap-around)."""
+    # Copy only overlapping source/destination slices so shifted pixels stay black at edges.
     h, w = img.shape
     shifted = np.zeros_like(img)
     src_y0 = max(0, -dy)
