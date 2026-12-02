@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Handwritten Digit Recognizer — PyTorch MLP (AIML302)</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <header class="header">
+    <div>
+      <h1>Handwritten Digit Recognizer</h1>
+      <p class="subtitle">
+        PyTorch Multi-Layer Perceptron on MNIST &bull; Activation Function Comparison
+        (AIML302 Labs 2, 3, 4, 5, 6, 8 &amp; 9)
+      </p>
+    </div>
+    {% if results and results.results %}
+    <div class="badge">
+      Best Model: <strong>{{ results.best_activation|upper }}</strong>
+      ({{ results.results[0].test_acc }}% Test Acc)
+    </div>
+    {% endif %}
+  </header>
+
+  <main class="container">
+    <section class="grid-two">
+      <!-- Left Card: Drawing Pad -->
+      <div class="card">
+        <div class="card-header">
+          <h2>1. Draw a Digit (0–9)</h2>
+          <div class="controls-inline">
+            <label for="activationSelect">Model:</label>
+            <select id="activationSelect">
+              {% for opt in model_options %}
+              <option value="{{ opt.key }}" {% if opt.key == default_activation %}selected{% endif %}>
+                {{ opt.label }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="canvas-wrapper">
+          <canvas id="drawCanvas" width="280" height="280"></canvas>
+        </div>
+
+        <div class="toolbar">
+          <div class="brush-control">
+            <label for="brushSize">Brush:</label>
+            <input type="range" id="brushSize" min="10" max="28" value="18" />
+          </div>
+          <label class="checkbox-label">
+            <input type="checkbox" id="livePredict" checked />
+            Live predict
+          </label>
+        </div>
+
+        <div class="button-row">
+          <button id="predictBtn" class="btn btn-primary" type="button">Predict Digit</button>
+          <button id="clearBtn" class="btn btn-secondary" type="button">Clear Canvas</button>
+        </div>
+        <p class="hint">
+          Tip: Draw a single digit centered on the pad. Your stroke is automatically
+          cropped, resized to 20&times;20, and centered by center-of-mass into a 28&times;28
+          MNIST tensor.
+        </p>
+      </div>
+
+      <!-- Right Card: Prediction + Probabilities + 28x28 Preview -->
+      <div class="card">
+        <h2>2. MLP Prediction &amp; Softmax Probabilities</h2>
+
+        <div class="prediction-hero">
+          <div class="predicted-box">
+            <span class="label">Predicted</span>
+            <span id="predictedDigit" class="big-digit">&ndash;</span>
+            <span id="confidenceText" class="confidence">Draw a digit to start</span>
+          </div>
+
+          <div class="preview-box">
+            <span class="label">28&times;28 Model Input</span>
+            <img id="mnistPreview" alt="28x28 preprocessed digit preview" />
+            <span class="tiny-note">Normalized [0, 1]</span>
+          </div>
+        </div>
+
+        <div id="probBars" class="prob-bars"></div>
+
+        <div class="side-by-side">
+          <h3>All Activation Models on This Drawing</h3>
+          <div id="allModelsCompare" class="all-models-grid">
+            <span class="muted">Draw a digit to compare ReLU, LeakyReLU, Tanh, and Sigmoid live.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Experiment Comparison Section -->
+    {% if results and results.results %}
+    <section class="card experiment-section">
+      <h2>3. Activation Function Experiment Results (MNIST)</h2>
+      <p class="hint">
+        Trained for {{ results.architecture.epochs }} epochs (Adam, lr={{ results.architecture.lr }},
+        depth={{ results.architecture.depth }}, width={{ results.architecture.width }},
+        BatchNorm={{ results.architecture.use_bn }}, Dropout={{ results.architecture.dropout }},
+        seed={{ results.architecture.seed }}). Best checkpoints selected by validation accuracy.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Activation</th>
+              <th>Parameters</th>
+              <th>Best Epoch</th>
+              <th>Best Val Acc</th>
+              <th>Test Acc</th>
+              <th>Test Loss</th>
+              <th>Train–Val Gap</th>
+              <th>Time (s)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in results.results %}
+            <tr class="{% if row.activation == results.best_activation %}winner-row{% endif %}">
+              <td><strong>{{ row.label }}</strong></td>
+              <td>{{ "{:,}".format(row.parameters) }}</td>
+              <td>{{ row.best_epoch }}</td>
+              <td>{{ row.best_val_acc }}%</td>
+              <td><strong>{{ row.test_acc }}%</strong></td>
+              <td>{{ row.test_loss }}</td>
+              <td>{{ row.overfit_gap_pct }}%</td>
+              <td>{{ row.train_seconds }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="plots-grid">
+        <figure>
+          <img src="{{ url_for('serve_artifact', filename='activation_comparison.png') }}" alt="Activation comparison curves" />
+          <figcaption>Validation Loss &amp; Accuracy across Activation Functions (Lab 5 style)</figcaption>
+        </figure>
+        <figure>
+          <img src="{{ url_for('serve_artifact', filename='best_model_curves.png') }}" alt="Best model learning curves" />
+          <figcaption>Train vs Validation Learning Curves for Best Model (Lab 5 &amp; Lab 6)</figcaption>
+        </figure>
+        <figure>
+          <img src="{{ url_for('serve_artifact', filename='confusion_matrix.png') }}" alt="Confusion matrix" />
+          <figcaption>MNIST Test Confusion Matrix (Lab 8 Error Analysis)</figcaption>
+        </figure>
+        <figure>
+          <img src="{{ url_for('serve_artifact', filename='per_class_accuracy.png') }}" alt="Per-class accuracy" />
+          <figcaption>Per-Digit Test Accuracy Breakdown (Lab 8)</figcaption>
+        </figure>
+      </div>
+    </section>
+    {% endif %}
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

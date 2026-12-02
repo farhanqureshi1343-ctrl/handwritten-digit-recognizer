@@ -1,0 +1,15 @@
+# Python / Virtualenv
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# MNIST raw downloaded files (re-downloaded automatically on training)
+data/
+
+# Editor / OS
+.vscode/.ropeproject
+.DS_Store
+Thumbs.db

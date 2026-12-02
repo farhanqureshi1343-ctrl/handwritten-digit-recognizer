@@ -1,0 +1,361 @@
+{
+  "architecture": {
+    "depth": 3,
+    "width": 256,
+    "dropout": 0.2,
+    "use_bn": true,
+    "lr": 0.001,
+    "epochs": 10,
+    "seed": 42
+  },
+  "best_activation": "relu",
+  "results": [
+    {
+      "activation": "relu",
+      "label": "ReLU",
+      "parameters": 336650,
+      "best_epoch": 10,
+      "best_val_acc": 98.32,
+      "lowest_val_loss": 0.0612,
+      "final_train_acc": 98.25,
+      "overfit_gap_pct": -0.07,
+      "test_acc": 98.21,
+      "test_loss": 0.0577,
+      "train_seconds": 794.7,
+      "checkpoint": "mlp_relu.pt"
+    },
+    {
+      "activation": "leaky_relu",
+      "label": "LeakyReLU (0.01)",
+      "parameters": 336650,
+      "best_epoch": 10,
+      "best_val_acc": 98.24,
+      "lowest_val_loss": 0.0614,
+      "final_train_acc": 98.25,
+      "overfit_gap_pct": 0.01,
+      "test_acc": 98.17,
+      "test_loss": 0.0612,
+      "train_seconds": 44.82,
+      "checkpoint": "mlp_leaky_relu.pt"
+    },
+    {
+      "activation": "tanh",
+      "label": "Tanh",
+      "parameters": 336650,
+      "best_epoch": 8,
+      "best_val_acc": 97.65,
+      "lowest_val_loss": 0.0781,
+      "final_train_acc": 97.6,
+      "overfit_gap_pct": 0.05,
+      "test_acc": 97.57,
+      "test_loss": 0.0777,
+      "train_seconds": 38.6,
+      "checkpoint": "mlp_tanh.pt"
+    },
+    {
+      "activation": "sigmoid",
+      "label": "Sigmoid",
+      "parameters": 336650,
+      "best_epoch": 10,
+      "best_val_acc": 97.54,
+      "lowest_val_loss": 0.0883,
+      "final_train_acc": 96.4,
+      "overfit_gap_pct": -1.14,
+      "test_acc": 97.37,
+      "test_loss": 0.0851,
+      "train_seconds": 39.87,
+      "checkpoint": "mlp_sigmoid.pt"
+    }
+  ],
+  "histories": {
+    "ReLU": {
+      "train_loss": [
+        0.27623,
+        0.14442,
+        0.11196,
+        0.09907,
+        0.0835,
+        0.0746,
+        0.06918,
+        0.06137,
+        0.05551,
+        0.05216
+      ],
+      "train_acc": [
+        91.902,
+        95.544,
+        96.506,
+        96.896,
+        97.35,
+        97.558,
+        97.746,
+        98.006,
+        98.192,
+        98.252
+      ],
+      "val_loss": [
+        0.10485,
+        0.08711,
+        0.07588,
+        0.0717,
+        0.06691,
+        0.07266,
+        0.06911,
+        0.06147,
+        0.06298,
+        0.06123
+      ],
+      "val_acc": [
+        96.94,
+        97.24,
+        97.68,
+        97.83,
+        98.06,
+        97.73,
+        97.99,
+        98.03,
+        98.09,
+        98.32
+      ]
+    },
+    "LeakyReLU (0.01)": {
+      "train_loss": [
+        0.27732,
+        0.14786,
+        0.11342,
+        0.09738,
+        0.08501,
+        0.07346,
+        0.06858,
+        0.06118,
+        0.05523,
+        0.05337
+      ],
+      "train_acc": [
+        91.878,
+        95.452,
+        96.454,
+        96.942,
+        97.364,
+        97.696,
+        97.804,
+        98.032,
+        98.17,
+        98.254
+      ],
+      "val_loss": [
+        0.10573,
+        0.0903,
+        0.07999,
+        0.07587,
+        0.06619,
+        0.06946,
+        0.06747,
+        0.06744,
+        0.06168,
+        0.06143
+      ],
+      "val_acc": [
+        96.84,
+        97.18,
+        97.66,
+        97.57,
+        98.09,
+        97.96,
+        98.03,
+        98.1,
+        98.13,
+        98.24
+      ]
+    },
+    "Tanh": {
+      "train_loss": [
+        0.32549,
+        0.20346,
+        0.16281,
+        0.13507,
+        0.11886,
+        0.10641,
+        0.09415,
+        0.08747,
+        0.07975,
+        0.07267
+      ],
+      "train_acc": [
+        90.204,
+        93.83,
+        95.078,
+        95.846,
+        96.238,
+        96.606,
+        96.984,
+        97.212,
+        97.392,
+        97.6
+      ],
+      "val_loss": [
+        0.16796,
+        0.13496,
+        0.12268,
+        0.11455,
+        0.09945,
+        0.09229,
+        0.09482,
+        0.07956,
+        0.07813,
+        0.08626
+      ],
+      "val_acc": [
+        95.14,
+        96.03,
+        96.6,
+        96.68,
+        97.12,
+        97.31,
+        97.29,
+        97.65,
+        97.63,
+        97.55
+      ]
+    },
+    "Sigmoid": {
+      "train_loss": [
+        0.58402,
+        0.34682,
+        0.2866,
+        0.24246,
+        0.20932,
+        0.17841,
+        0.15706,
+        0.14118,
+        0.12974,
+        0.11739
+      ],
+      "train_acc": [
+        84.754,
+        89.59,
+        91.31,
+        92.618,
+        93.512,
+        94.512,
+        95.186,
+        95.572,
+        95.876,
+        96.402
+      ],
+      "val_loss": [
+        0.26215,
+        0.2107,
+        0.18071,
+        0.14406,
+        0.12808,
+        0.11922,
+        0.10817,
+        0.09425,
+        0.08828,
+        0.08891
+      ],
+      "val_acc": [
+        92.34,
+        93.96,
+        94.84,
+        95.76,
+        96.37,
+        96.61,
+        96.92,
+        97.24,
+        97.31,
+        97.54
+      ]
+    }
+  },
+  "per_class_accuracy": [
+    {
+      "digit": 0,
+      "correct": 970,
+      "total": 980,
+      "accuracy_pct": 98.98
+    },
+    {
+      "digit": 1,
+      "correct": 1124,
+      "total": 1135,
+      "accuracy_pct": 99.03
+    },
+    {
+      "digit": 2,
+      "correct": 1014,
+      "total": 1032,
+      "accuracy_pct": 98.26
+    },
+    {
+      "digit": 3,
+      "correct": 995,
+      "total": 1010,
+      "accuracy_pct": 98.51
+    },
+    {
+      "digit": 4,
+      "correct": 960,
+      "total": 982,
+      "accuracy_pct": 97.76
+    },
+    {
+      "digit": 5,
+      "correct": 870,
+      "total": 892,
+      "accuracy_pct": 97.53
+    },
+    {
+      "digit": 6,
+      "correct": 946,
+      "total": 958,
+      "accuracy_pct": 98.75
+    },
+    {
+      "digit": 7,
+      "correct": 1004,
+      "total": 1028,
+      "accuracy_pct": 97.67
+    },
+    {
+      "digit": 8,
+      "correct": 958,
+      "total": 974,
+      "accuracy_pct": 98.36
+    },
+    {
+      "digit": 9,
+      "correct": 980,
+      "total": 1009,
+      "accuracy_pct": 97.13
+    }
+  ],
+  "top_mistakes": [
+    {
+      "count": 11,
+      "true_digit": 5,
+      "predicted_digit": 3
+    },
+    {
+      "count": 10,
+      "true_digit": 7,
+      "predicted_digit": 2
+    },
+    {
+      "count": 10,
+      "true_digit": 4,
+      "predicted_digit": 9
+    },
+    {
+      "count": 9,
+      "true_digit": 9,
+      "predicted_digit": 7
+    },
+    {
+      "count": 7,
+      "true_digit": 9,
+      "predicted_digit": 4
+    }
+  ]
+}
